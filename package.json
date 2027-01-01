@@ -1,0 +1,26 @@
+{
+  "name": "charly-evobot",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp multi-dispositivo con @whiskeysockets/baileys y la API de EvoGB",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "qr": "node index.js qr",
+    "code": "node index.js code",
+    "dev": "node --watch index.js",
+    "check": "find . -name '*.js' -not -path '*/node_modules/*' -exec node --check {} +"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.1",
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "chalk": "^5.4.1",
+    "node-cache": "^5.1.2",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0",
+    "syntax-error": "^1.4.0"
+  }
+}

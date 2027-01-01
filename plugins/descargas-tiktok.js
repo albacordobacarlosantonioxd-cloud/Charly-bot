@@ -1,0 +1,48 @@
+import { apiSucceeded, evoGet, extractMediaItem, extractMediaUrl, sanitizeErrorMessage } from '../core/evogb.js'
+
+const TIKTOK_REGEX = /https?:\/\/(?:www\.|vm\.|vt\.|m\.)?tiktok\.com\/[^\s]+/i
+
+let handler = async (m, { conn, text, usedPrefix, command }) => {
+  const rawText = String(text || m.quoted?.text || '').trim()
+  const urlMatch = rawText.match(TIKTOK_REGEX)
+
+  if (!urlMatch) {
+    return m.reply(`📥 *Ingresa un enlace válido de TikTok.*\n📌 *Ejemplo:* ${usedPrefix + command} https://www.tiktok.com/...`)
+  }
+
+  const endpoint = ['tiktokv2', 'tt2'].includes(command) ? '/dl/tiktokv2' : '/dl/tiktok'
+  await m.react?.('⌛').catch(() => {})
+
+  try {
+    const data = await evoGet(endpoint, { url: urlMatch[0] })
+    if (!apiSucceeded(data)) {
+      await m.react?.('❌').catch(() => {})
+      return m.reply('⚠️ No se pudo descargar ese TikTok.')
+    }
+
+    const video = extractMediaItem(data)
+    const videoUrl = extractMediaUrl(data)
+    if (!videoUrl) {
+      await m.react?.('❌').catch(() => {})
+      return m.reply('⚠️ La API no devolvió un enlace de video.')
+    }
+
+    await conn.sendMessage(m.chat, {
+      video: { url: videoUrl },
+      caption: `🎬 *TikTok*\n${video?.title || video?.description || ''}`.trim(),
+      mimetype: video?.mimetype || 'video/mp4'
+    }, { quoted: m })
+
+    await m.react?.('✅').catch(() => {})
+  } catch (error) {
+    console.error(`[${command.toUpperCase()}]`, sanitizeErrorMessage(error))
+    await m.react?.('❌').catch(() => {})
+    return m.reply('❌ Error al conectar con Evo para descargar TikTok.')
+  }
+}
+
+handler.help = ['tiktok <url>', 'tiktokv2 <url>']
+handler.tags = ['descargas']
+handler.command = ['tiktok', 'tt', 'tk', 'tiktokv2', 'tt2']
+
+export default handler

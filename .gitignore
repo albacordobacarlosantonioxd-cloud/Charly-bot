@@ -1,0 +1,8 @@
+.env
+node_modules/
+sessions/
+tmp/
+src/database/database.json
+src/database/*.tmp
+*.log
+.DS_Store
